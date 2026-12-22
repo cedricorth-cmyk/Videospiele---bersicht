@@ -1,0 +1,19 @@
+{
+  "name": "release-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sammelt Videospiel-Veröffentlichungen aus vielen Quellen und zeigt sie übersichtlich an.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "scrape": "node src/scrape.js",
+    "start": "node src/serve.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "fast-xml-parser": "^5.12.1"
+  }
+}

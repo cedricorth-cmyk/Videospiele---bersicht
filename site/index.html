@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Release-Radar</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <h1>Release-Radar</h1>
+        <p id="updated">Lade Daten …</p>
+      </div>
+      <nav id="tabs" aria-label="Bereiche">
+        <button data-tab="upcoming">Demnächst</button>
+        <button data-tab="released">Neu erschienen</button>
+        <button data-tab="mine">Für mich <span id="mine-count" class="count"></span></button>
+        <button data-tab="news">News</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="profile" hidden>
+      <h2>Worauf hast du Bock?</h2>
+      <form id="keyword-form">
+        <input id="keyword" placeholder="Spiel, Reihe oder Studio, z. B. Call of Duty" aria-label="Neues Interesse" autocomplete="off">
+        <button class="primary">Hinzufügen</button>
+      </form>
+      <div id="keywords" class="chips"></div>
+      <h3>Meine Plattformen</h3>
+      <div id="my-platforms" class="chips"></div>
+      <h3>Meine Genres</h3>
+      <div id="my-genres" class="chips"></div>
+      <p class="hint">Du siehst deine Merkliste und alles, was zu einem Stichwort oder Genre passt. Gewählte Plattformen schränken das ein; ohne Stichwort und Genre zeigen sie alles für diese Plattformen.</p>
+    </section>
+
+    <div id="filters">
+      <input id="search" type="search" placeholder="Suchen …" aria-label="Suchen">
+      <select id="platform" aria-label="Plattform"></select>
+      <select id="genre" aria-label="Genre"></select>
+      <select id="sort" aria-label="Sortierung">
+        <option value="date">Nach Termin</option>
+        <option value="popular">Beliebteste zuerst</option>
+        <option value="rating">Beste Wertung zuerst</option>
+      </select>
+      <label id="only-mine-label"><input id="only-mine" type="checkbox"> Nur meine Interessen</label>
+    </div>
+
+    <p id="summary" class="hint" aria-live="polite"></p>
+    <div id="content"></div>
+    <button id="more" class="primary" hidden>Mehr anzeigen</button>
+  </main>
+
+  <footer class="wrap">
+    <p id="sources"></p>
+    <p>Termine und Wertungen stammen aus den verlinkten Quellen und können sich ändern. Spieleliste teilweise aus <a href="https://en.wikipedia.org/wiki/2026_in_video_games">Wikipedia</a> (CC BY-SA 4.0). Bilder und Meldungen gehören den jeweiligen Anbietern.</p>
+  </footer>
+
+  <dialog id="details"></dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

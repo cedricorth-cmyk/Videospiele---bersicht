@@ -1,0 +1,39 @@
+{| class="wikitable sortable col-1center" style=width:100%
+|-
+! Release date
+! Title
+! class="unsortable" | Platform(s)
+! class="unsortable" | Type(s)
+! class="unsortable" | Genre(s)
+! Developer(s)
+! Publisher(s)
+! class="unsortable" | {{refh}}
+|-
+| {{dts|January 7}}
+| ''Armatus''
+| WIN, NS2, PS5, XBX/S
+| Original
+| Roguelike, TPS
+| [[Godfall#Development|Counterplay Games]]
+| [[Fictions (company)|Fictions]]
+| <ref>{{cite web |title=Armatus || test |url=https://example.org}}</ref>
+|-
+| rowspan="2" | {{dts|February 12}}
+| {{sort|Kingdom|''[[Nexon#Games|The Kingdom: Yeon]]''}}
+| [[Windows|WIN]], [[iOS]]
+| Port
+| MMORPG
+| colspan="2" | [[Nexon]]
+| <ref name="a"/>
+|-
+| ''Second Game''{{efn|note}} || PS5 || Remake || RPG || Studio || Publisher ||
+|-
+| TBA
+| ''Someday''
+| PS5
+| Original
+| Action
+| A
+| B
+|
+|}
