@@ -2,10 +2,16 @@
 export const fold = (s) =>
   String(s ?? '').replace(/[®™©]/g, '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+const SHORT = { gta: 'grand theft auto', cod: 'call of duty' };
+const ROMAN = { ii: 2, iii: 3, iv: 4, vi: 6, vii: 7, viii: 8, ix: 9 };
+
+/** Gleicht gängige Kürzel und römische Zahlen an. */
+export const canonical = (s) => fold(s).split(' ').map((word) => SHORT[word] ?? ROMAN[word] ?? word).join(' ');
+
 /** Ganze Wörter vergleichen: „Halo“ soll nicht auf „Halloween“ passen. */
 export function hasWords(text, phrase) {
-  const needle = fold(phrase);
-  return Boolean(needle) && ` ${fold(text)} `.includes(` ${needle} `);
+  const needle = canonical(phrase);
+  return Boolean(needle) && ` ${canonical(text)} `.includes(` ${needle} `);
 }
 
 export function matchesInterests(game, profile) {

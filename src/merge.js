@@ -1,5 +1,6 @@
 import { titleKey } from './lib/text.js';
 import { normalizeGenres } from './lib/genres.js';
+import { canonical } from '../site/match.js';
 
 const PRECISION = { day: 4, month: 3, quarter: 2, year: 1, tba: 0 };
 // Welche Quelle gewinnt, wenn zwei etwas zum selben Feld sagen.
@@ -60,12 +61,12 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Ordnet Meldungen den Spielen zu, deren Titel in der Überschrift steht. */
 export function linkNews(games, news) {
   const candidates = games
-    .map((game) => ({ game, key: titleKey(game.title) }))
+    .map((game) => ({ game, key: canonical(titleKey(game.title)) }))
     // Kurze Einwort-Titel („Control“) treffen zu oft zufällig.
     .filter(({ key }) => key.length >= 10 || (key.includes(' ') && key.length >= 6))
     .map((c) => ({ ...c, pattern: new RegExp(`(^| )${escape(c.key)}( |$)`) }));
   for (const item of news) {
-    const headline = titleKey(item.title);
+    const headline = canonical(titleKey(item.title));
     const hits = candidates.filter((c) => c.pattern.test(headline));
     // „Zelda: Teil 2“ soll nicht zusätzlich am Vorgänger „Zelda“ hängen.
     item.games = hits.filter((h) => !hits.some((o) => o.key.length > h.key.length && h.pattern.test(o.key))).map((h) => h.game.id);

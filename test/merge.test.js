@@ -46,6 +46,11 @@ test('Meldungen hängen am genauesten Titel', () => {
   assert.deepEqual(second.games, []);
 });
 
+test('Kürzel und römische Zahlen', () => {
+  const [item] = linkNews([{ id: 'g', title: 'Grand Theft Auto VI' }], [{ title: 'GTA 6: Neues zum Start' }]);
+  assert.deepEqual(item.games, ['g']);
+});
+
 test('Interessen', () => {
   const profile = { keywords: ['Halo'], platforms: [], genres: [], starred: [] };
   const halo = { id: 'h', title: 'Halo: Neu', platforms: ['Xbox Series'], genres: ['Shooter'] };

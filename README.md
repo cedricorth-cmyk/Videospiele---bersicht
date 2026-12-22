@@ -53,4 +53,5 @@ Vor dem Ergänzen einer Seite deren `robots.txt` prüfen.
 
 Die Daten aus Wikipedia stehen unter CC BY-SA 4.0. Meldungen werden nur mit
 Überschrift, kurzem Anriss und Link gezeigt. Die App ist für den privaten
-Gebrauch gedacht.
+Gebrauch gedacht. Auf GitHub Pages ist die Seite für jeden mit dem Link
+erreichbar; Suchmaschinen werden gebeten, sie nicht aufzunehmen.

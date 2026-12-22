@@ -1,6 +1,7 @@
 import { countdown, hasWords, matchesInterests, newsMatches, score } from './match.js';
 
 const PAGE = 60;
+const KINDS = { 'Full release': 'Vollversion', 'Early access': 'Early Access', Expansion: 'Erweiterung', Compilation: 'Sammlung' };
 const STORAGE = 'release-radar';
 const $ = (selector) => document.querySelector(selector);
 const today = new Date().toLocaleDateString('sv-SE');
@@ -98,7 +99,7 @@ function card(game) {
         h('h3', {}, h('button', { className: 'plain', onclick: () => showDetails(game) }, game.title)),
         starButton(game)),
       h('p', { className: 'date' }, dateLabel(game), countdown(game, today) && h('span', { className: 'soon' }, ` · ${countdown(game, today)}`)),
-      h('p', { className: 'tags' }, game.platforms.map((p) => h('span', { className: 'tag' }, p)), game.kind && h('span', { className: 'tag kind' }, game.kind)),
+      h('p', { className: 'tags' }, game.platforms.map((p) => h('span', { className: 'tag' }, p)), game.kind && h('span', { className: 'tag kind' }, KINDS[game.kind] ?? game.kind)),
       h('p', { className: 'ratings' }, ratingBadges(game))));
 }
 

@@ -9,7 +9,8 @@ const ROOT = fileURLToPath(new URL('../site/', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
-const REFRESH_HOURS = Number(process.env.REFRESH_HOURS) || 6;
+// Obergrenze eine Woche: Node-Timer feuern ab rund 596 Stunden pausenlos.
+const REFRESH_HOURS = Math.min(Math.max(Number(process.env.REFRESH_HOURS) || 6, 1), 168);
 
 createServer(async (req, res) => {
   try {
