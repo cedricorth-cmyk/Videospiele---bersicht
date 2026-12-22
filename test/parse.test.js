@@ -50,6 +50,11 @@ test('Steam-Trefferliste: Wertung lesen, Erotik auslassen', () => {
   assert.equal(game.ratings.steam.url, 'https://store.steampowered.com/app/1/#app_reviews_hash');
 });
 
+test('Steam ohne Betriebssystem-Angabe zählt als PC', () => {
+  const game = steamGame({ appId: 3, title: 'X', dateText: '', rating: null }, { platforms: { windows: false, mac: false, linux: false } });
+  assert.deepEqual(game.platforms, ['PC']);
+});
+
 test('Steam-Rezensionen werden summiert', () => {
   const rollups = [{ recommendations_up: 30, recommendations_down: 10 }, { recommendations_up: 45, recommendations_down: 15 }];
   assert.deepEqual(sumReviews({ results: { rollups } }), { percent: 75, count: 100, label: null });

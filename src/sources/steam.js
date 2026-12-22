@@ -59,9 +59,9 @@ export function sumReviews(histogram) {
 export function toGame(entry, info) {
   const url = `${STORE}/app/${entry.appId}/`;
   const parsed = parseDate(entry.dateText || info?.release_date?.date);
-  const platforms = info?.platforms
-    ? ['windows', 'mac', 'linux'].filter((p) => info.platforms[p]).map((p) => ({ windows: 'PC', mac: 'Mac', linux: 'Linux' })[p])
-    : ['PC'];
+  const listed = ['windows', 'mac', 'linux'].filter((p) => info?.platforms?.[p]).map((p) => ({ windows: 'PC', mac: 'Mac', linux: 'Linux' })[p]);
+  // Manche Einträge nennen gar kein Betriebssystem; im Steam-Shop heißt das in jedem Fall Rechner.
+  const platforms = listed.length ? listed : ['PC'];
   return {
     title: entry.title.replace(/[®™©]/g, ''),
     date: parsed.date,
