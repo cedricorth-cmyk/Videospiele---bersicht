@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { parseDate } from '../src/lib/dates.js';
 import { plainText, safeUrl, titleKey } from '../src/lib/text.js';
 import { parseReleaseList } from '../src/sources/wikipedia.js';
-import { parseSearchResults, sumReviews, toGame as steamGame } from '../src/sources/steam.js';
+import { enrich, parseSearchResults, sameGame, sumReviews, toGame as steamGame } from '../src/sources/steam.js';
 import { toGame as nintendoGame } from '../src/sources/nintendo.js';
 import { parseCallOfDuty, parseFeed } from '../src/sources/news.js';
 
@@ -59,6 +59,25 @@ test('Steam-Rezensionen werden summiert', () => {
   const rollups = [{ recommendations_up: 30, recommendations_down: 10 }, { recommendations_up: 45, recommendations_down: 15 }];
   assert.deepEqual(sumReviews({ results: { rollups } }), { percent: 75, count: 100, label: null });
   assert.equal(sumReviews({ results: { rollups: [] } }), null);
+});
+
+test('Steam-Treffer zählt nur, wenn Termin oder Hersteller passen', () => {
+  const game = { date: '2027-03-01', developer: 'Nordlicht Studios', publisher: null, kind: null };
+  const info = (date, developer) => ({ release_date: { date }, developers: [developer] });
+  assert.equal(sameGame(game, info('5. März 2027', 'Andere')), true);
+  assert.equal(sameGame(game, info('5. März 2019', 'Nordlicht')), true);
+  assert.equal(sameGame(game, info('5. März 2019', 'Ganz Andere Studios')), false);
+  assert.equal(sameGame({ ...game, kind: 'Remake' }, info('5. März 2001', 'Nordlicht')), false);
+});
+
+test('Ergänzen füllt Lücken und lässt den Termin stehen', () => {
+  const game = { title: 'X', date: '2027-03-01', platforms: ['PS5', 'PC'], genres: ['Action'], screenshots: [], ratings: {}, links: [], sources: ['Wikipedia'], image: null, description: null };
+  enrich(game, steamGame({ appId: 7, title: 'X', dateText: '1. Jan. 2020', rating: { percent: 80, count: 10 } }, null));
+  assert.equal(game.date, '2027-03-01');
+  assert.match(game.image, /apps\/7\/header\.jpg/);
+  assert.equal(game.ratings.steam.percent, 80);
+  assert.deepEqual(game.sources, ['Wikipedia', 'Steam']);
+  assert.deepEqual(game.platforms, ['PS5', 'PC']);
 });
 
 test('Nintendo: Platzhalterdatum heißt Termin offen', () => {

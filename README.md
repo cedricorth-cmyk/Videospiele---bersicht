@@ -11,8 +11,8 @@ npm install
 npm start        # http://localhost:3000
 ```
 
-Beim ersten Start sammelt die App im Hintergrund. Das dauert etwa 15 Minuten,
-weil Steam nur langsam abgefragt werden darf. Danach die Seite neu laden. Spätere
+Beim ersten Start sammelt die App im Hintergrund. Das dauert bis zu einer
+Stunde, weil Steam nur langsam abgefragt werden darf. Danach die Seite neu laden. Spätere
 Läufe sind dank Zwischenspeicher schneller.
 
 Weitere Befehle: `npm run scrape` (nur sammeln), `npm test`.

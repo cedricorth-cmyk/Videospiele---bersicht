@@ -1,11 +1,12 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { fetchSteam } from './sources/steam.js';
+import { enrichFromSteam, fetchSteam } from './sources/steam.js';
 import { fetchNintendo } from './sources/nintendo.js';
 import { addCovers, fetchWikipedia } from './sources/wikipedia.js';
 import { fetchNews } from './sources/news.js';
 import { inWindow, linkNews, mergeGames, rankGames } from './merge.js';
+import { titleKey } from './lib/text.js';
 
 export const DATA_DIR = fileURLToPath(new URL('../site/data/', import.meta.url));
 const MIN_GAMES = 100;
@@ -24,14 +25,13 @@ async function run(name, load, status, log) {
   }
 }
 
-/** Titel, für die sich eine Steam-Suche lohnt: bekannte PC-Spiele nahe am heutigen Datum. */
-function lookupCandidates(games, now, limit = 120) {
-  const distance = (g) => Math.abs(Date.parse(g.date) - now);
+/** PC-Spiele, für die noch keine andere Quelle ein Bild hat: erst die bekannten, dann die mit nahem Termin. */
+export function needsSteam(games, others, now) {
+  const covered = new Set(others.map((g) => titleKey(g.title)));
+  const distance = (g) => (g.date ? Math.abs(Date.parse(g.date) - now) : Infinity);
   return games
-    .filter((g) => g.article && g.date && g.platforms.includes('PC') && distance(g) < 150 * 86_400_000)
-    .sort((a, b) => distance(a) - distance(b))
-    .slice(0, limit)
-    .map((g) => g.title);
+    .filter((g) => g.platforms.includes('PC') && !covered.has(titleKey(g.title)))
+    .sort((a, b) => Boolean(b.article) - Boolean(a.article) || distance(a) - distance(b) || 0);
 }
 
 async function writeJson(name, data) {
@@ -47,7 +47,8 @@ export async function scrape({ now = new Date(), log = console.log } = {}) {
     run('Wikipedia', async () => (await fetchWikipedia({ now, log })).filter((g) => inWindow(g, now)), status, log),
     run('Nintendo', () => fetchNintendo({ now }), status, log),
   ]);
-  const steam = await run('Steam', () => fetchSteam({ lookupTitles: lookupCandidates(wikipedia, now), log }), status, log);
+  const steam = await run('Steam', () => fetchSteam({ log }), status, log);
+  await enrichFromSteam(needsSteam(wikipedia, [...steam, ...nintendo], now), { log });
 
   const games = mergeGames([...steam, ...nintendo, ...wikipedia].filter((g) => inWindow(g, now)));
   if (games.length < MIN_GAMES) throw new Error(`Nur ${games.length} Spiele gefunden, alter Stand bleibt erhalten.`);
