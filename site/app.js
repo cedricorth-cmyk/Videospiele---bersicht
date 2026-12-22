@@ -278,7 +278,16 @@ async function load(name) {
   return res.json();
 }
 
+/** Wer nach über einer Stunde zurückkehrt, bekommt den frischen Stand. */
+function refreshOnReturn() {
+  const loaded = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - loaded > 3_600_000 && navigator.onLine) location.reload();
+  });
+}
+
 async function init() {
+  refreshOnReturn();
   let status;
   try {
     [state.games, state.news, status] = await Promise.all(['games', 'news', 'status'].map(load));

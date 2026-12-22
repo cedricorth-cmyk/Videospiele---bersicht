@@ -29,6 +29,18 @@ erreichbar), `REFRESH_HOURS` (6).
 Danach sammelt er alle sechs Stunden von selbst. GitHub pausiert zeitgesteuerte
 Abläufe, wenn 60 Tage lang nichts im Repository passiert.
 
+## Auf den Home-Bildschirm
+
+- **iPhone/iPad:** Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+- **Android:** Seite in Chrome öffnen → Menü → „App installieren“ bzw. „Zum Startbildschirm“.
+
+Auf dem iPhone hat die App vom Home-Bildschirm einen eigenen Speicher. Trag
+deine Interessen deshalb erst dort ein, nicht vorher in Safari.
+
+Die Grafiken erzeugt `node tools/make-icons.cjs` aus eigenem SVG (braucht
+Playwright mit Chromium). `ICON=neon` oder `ICON=sunset` wählt eine andere
+Variante.
+
 ## Quellen
 
 Steam, Nintendo eShop, Wikipedia-Releaselisten, PlayStation Blog, Xbox Wire,
