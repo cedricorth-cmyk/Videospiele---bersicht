@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inWindow, linkNews, mergeGames } from '../src/merge.js';
+import { normalizeGenres } from '../src/lib/genres.js';
 import { countdown, matchesInterests, newsMatches, score } from '../site/match.js';
 
 const game = (title, source, extra = {}) => ({
@@ -25,6 +26,10 @@ test('Neuauflage Jahre später bleibt ein eigener Eintrag', () => {
   const merged = mergeGames([game('Doom Land', 'Steam'), game('Doom Land', 'Nintendo', { date: '2020-01-01' })]);
   assert.equal(merged.length, 2);
   assert.notEqual(merged[0].id, merged[1].id);
+});
+
+test('Genres aus verschiedenen Quellen werden vereinheitlicht', () => {
+  assert.deepEqual(normalizeGenres(['Simulationen', 'Simulation', 'Early Access', 'Adventure', 'Rougelike']), ['Simulation', 'Abenteuer', 'Roguelike']);
 });
 
 test('Zeitfenster', () => {

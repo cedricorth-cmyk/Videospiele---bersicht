@@ -5,7 +5,7 @@ import { fetchSteam } from './sources/steam.js';
 import { fetchNintendo } from './sources/nintendo.js';
 import { addCovers, fetchWikipedia } from './sources/wikipedia.js';
 import { fetchNews } from './sources/news.js';
-import { inWindow, linkNews, mergeGames } from './merge.js';
+import { inWindow, linkNews, mergeGames, rankGames } from './merge.js';
 
 export const DATA_DIR = fileURLToPath(new URL('../site/data/', import.meta.url));
 const MIN_GAMES = 100;
@@ -68,6 +68,7 @@ export async function scrape({ now = new Date(), log = console.log } = {}) {
     .filter((n) => !seen.has(n.url) && seen.add(n.url))
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
   linkNews(games, news);
+  rankGames(games, news);
 
   await mkdir(DATA_DIR, { recursive: true });
   await writeJson('games.json', games);

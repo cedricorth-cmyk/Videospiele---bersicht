@@ -14,6 +14,8 @@ test('Terminangaben in Deutsch und Englisch', () => {
   assert.deepEqual(parseDate('Februar 2027'), { date: '2027-02-28', precision: 'month' });
   assert.deepEqual(parseDate('Q2 2027'), { date: '2027-06-30', precision: 'quarter' });
   assert.deepEqual(parseDate('2027'), { date: '2027-12-31', precision: 'year' });
+  assert.deepEqual(parseDate('4. Mrz. 2025'), { date: '2025-03-04', precision: 'day' });
+  assert.deepEqual(parseDate('1. Quartal 2027'), { date: '2027-03-31', precision: 'quarter' });
   assert.deepEqual(parseDate('Demnächst'), { date: null, precision: 'tba' });
 });
 

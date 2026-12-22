@@ -16,7 +16,7 @@ bekommt genau dazu Spiele, Bewertungen und Neuigkeiten.
 | Wikipedia-Releaselisten | Alle Plattformen, auch Konsolen-Exklusivtitel |
 | PlayStation Blog, Xbox Wire | Offizielle Neuigkeiten |
 | Call-of-Duty-Blog | Offizielle Neuigkeiten zur Reihe |
-| IGN, Gematsu | Neuigkeiten von Fachseiten |
+| PLAY3, GamersGlobal, Mein-MMO, JPGames, Gematsu, Nintendo Life, Push Square, Pure Xbox | Neuigkeiten von Fach- und Fanseiten |
 
 Jede Quelle ist ein eigenes Modul. Eine neue Seite kommt als weiteres Modul oder
 als Zeile in der Liste der RSS-Feeds dazu.
@@ -24,7 +24,7 @@ als Zeile in der Liste der RSS-Feeds dazu.
 ## Regeln fürs Sammeln
 
 - Offene Schnittstellen und RSS-Feeds vor HTML-Auslesen.
-- Seiten, die automatische Abrufe ablehnen, werden nicht abgefragt.
+- Seiten, die automatische Abrufe ablehnen oder verbieten, werden nicht abgefragt.
 - Höflich abfragen: kurze Pausen, Zwischenspeicher, klare Kennung.
 - Fällt eine Quelle aus, läuft der Rest weiter. Die App zeigt den Ausfall an.
 - Nichts erfinden: Fehlt ein Datum oder eine Wertung, steht das so da. Jede

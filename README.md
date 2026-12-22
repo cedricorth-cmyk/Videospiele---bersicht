@@ -32,12 +32,13 @@ Abläufe, wenn 60 Tage lang nichts im Repository passiert.
 ## Quellen
 
 Steam, Nintendo eShop, Wikipedia-Releaselisten, PlayStation Blog, Xbox Wire,
-Call-of-Duty-Blog, Eurogamer.de, GIGA, PLAY3, XboxDynasty, IGN, Gematsu,
+Call-of-Duty-Blog, PLAY3, GamersGlobal, Mein-MMO, JPGames, Gematsu,
 Nintendo Life, Push Square, Pure Xbox.
 
 Eine weitere Nachrichtenseite ist eine Zeile in `src/sources/news.js`. Seiten,
-die automatische Abrufe ablehnen (etwa GameStar, GamePro, ntower), werden nicht
-abgefragt.
+die automatische Abrufe ablehnen oder in ihren Regeln verbieten, werden nicht
+abgefragt: GameStar, GamePro, ntower, IGN, Eurogamer.de, GIGA, XboxDynasty.
+Vor dem Ergänzen einer Seite deren `robots.txt` prüfen.
 
 ## Grenzen
 

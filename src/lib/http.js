@@ -2,12 +2,12 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const USER_AGENT = 'ReleaseRadar/1.0 (public game release aggregator)';
+const USER_AGENT = 'Mozilla/5.0 (compatible; ReleaseRadar/1.0)';
 const CACHE_DIR = process.env.CACHE_DIR ?? '.cache';
 
 // Mindestabstand zwischen zwei Anfragen an denselben Host.
 const HOST_DELAY_MS = {
-  'store.steampowered.com': 1600, // Steam drosselt ab ca. 200 Anfragen in 5 Minuten
+  'store.steampowered.com': 1700, // Steam drosselt ab ca. 200 Anfragen in 5 Minuten
   'en.wikipedia.org': 2500,
 };
 const DEFAULT_DELAY_MS = 400;

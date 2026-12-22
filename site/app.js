@@ -32,7 +32,7 @@ function h(tag, props = {}, ...children) {
     else if (key in el) el[key] = value;
     else el.setAttribute(key, value);
   }
-  el.append(...children.flat().filter((c) => c != null && c !== false && c !== ''));
+  el.append(...children.flat(Infinity).filter((c) => c != null && c !== false && c !== ''));
   return el;
 }
 const link = (url, ...children) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, ...children);
@@ -53,7 +53,7 @@ function groupLabel(game) {
   return game.datePrecision === 'quarter' ? dateLabel(game) : formatMonth(game.date);
 }
 
-const isReleased = (g) => Boolean(g.date) && g.date <= today && g.datePrecision === 'day';
+const isReleased = (g) => Boolean(g.date) && (g.date < today || (g.date === today && g.datePrecision === 'day'));
 
 function image(game, className) {
   const fallback = () => h('div', { className: `${className} placeholder` }, game.title);
@@ -169,10 +169,13 @@ function visibleGames() {
   const byDate = (a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || b.popularity - a.popularity;
   if (sort === 'popular') return list.sort((a, b) => b.popularity - a.popularity || byDate(a, b));
   if (sort === 'rating') return list.sort((a, b) => score(b) - score(a) || b.popularity - a.popularity);
-  if (state.tab === 'released') return list.sort((a, b) => byDate(b, a));
-  // „Für mich“: erst das Kommende, dann das zuletzt Erschienene.
-  if (state.tab === 'mine') return list.sort((a, b) => isReleased(a) - isReleased(b) || (isReleased(a) ? byDate(b, a) : byDate(a, b)));
-  return list.sort(byDate);
+  // Bei „Neu erschienen“ rückwärts, bei „Für mich“ erst das Kommende, dann das Erschienene.
+  const period = (g) => (sort === 'month' ? (g.date ?? '9999').slice(0, 7) : g.date ?? '9999');
+  const inOrder = (a, b) => period(a).localeCompare(period(b)) || b.popularity - a.popularity;
+  const newestFirst = (a, b) => period(b).localeCompare(period(a)) || b.popularity - a.popularity;
+  if (state.tab === 'released') return list.sort(newestFirst);
+  if (state.tab === 'mine') return list.sort((a, b) => isReleased(a) - isReleased(b) || (isReleased(a) ? newestFirst(a, b) : inOrder(a, b)));
+  return list.sort(inOrder);
 }
 
 function render() {
@@ -195,7 +198,7 @@ function render() {
   } else {
     const list = visibleGames();
     total = list.length;
-    const grouped = $('#sort').value === 'date';
+    const grouped = ['month', 'date'].includes($('#sort').value);
     const groups = [];
     for (const game of list.slice(0, state.limit)) {
       const label = !grouped ? '' : isMine && isReleased(game) ? 'Schon erschienen' : groupLabel(game);

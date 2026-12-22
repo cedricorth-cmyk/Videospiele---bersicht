@@ -9,16 +9,6 @@ const PLATFORMS = {
   'XBX/S': 'Xbox Series', NS: 'Switch', NS2: 'Switch 2', iOS: 'iOS', DROID: 'Android', Quest: 'Quest', Luna: 'Luna',
 };
 
-const GENRES = {
-  Action: 'Action', 'Action RPG': 'Rollenspiel', RPG: 'Rollenspiel', 'Tactical RPG': 'Rollenspiel',
-  'Action-adventure': 'Abenteuer', Adventure: 'Abenteuer', 'Graphic adventure': 'Abenteuer', 'Narrative adventure': 'Abenteuer',
-  FPS: 'Shooter', TPS: 'Shooter', Shooter: 'Shooter', 'Hero shooter': 'Shooter', 'Tactical shooter': 'Shooter',
-  Platformer: 'Jump ’n’ Run', Racing: 'Rennspiele', Sports: 'Sport', Fighting: 'Kampf', Puzzle: 'Puzzle',
-  Simulation: 'Simulation', 'Life sim': 'Simulation', 'Business sim': 'Simulation', Farming: 'Simulation',
-  Strategy: 'Strategie', RTS: 'Strategie', TBS: 'Strategie', TBT: 'Strategie', 'Tower defense': 'Strategie', '4X': 'Strategie',
-  Horror: 'Horror', 'Survival horror': 'Horror', Survival: 'Survival',
-};
-
 /** Entfernt Wiki-Markup und lässt den sichtbaren Text übrig. */
 export function cleanWiki(value) {
   let text = String(value)
@@ -154,7 +144,7 @@ export function parseReleaseList(wikitext, year) {
         datePrecision: precision,
         dateText: null,
         platforms,
-        genres: [...new Set(cleanWiki(get('genre')).split(/\s*,\s*/).map((g) => GENRES[g] ?? g).filter(Boolean))],
+        genres: cleanWiki(get('genre')).split(/\s*,\s*/).filter(Boolean),
         developer: cleanWiki(get('developer')) || null,
         publisher: cleanWiki(get('publisher')) || null,
         kind: kind && kind !== 'Original' ? kind : null,

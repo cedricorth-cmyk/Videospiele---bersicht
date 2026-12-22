@@ -44,7 +44,7 @@ async function search(filter, pages, extra = '') {
 }
 
 async function details(appId) {
-  const data = await fetchJson(`${STORE}/api/appdetails?appids=${appId}&${LOCALE}`, { ttlHours: 24, retries: 1 });
+  const data = await fetchJson(`${STORE}/api/appdetails?appids=${appId}&${LOCALE}`, { ttlHours: 72, retries: 2 });
   return data?.[appId]?.success ? data[appId].data : null;
 }
 
@@ -58,7 +58,7 @@ export function sumReviews(histogram) {
 
 export function toGame(entry, info) {
   const url = `${STORE}/app/${entry.appId}/`;
-  const parsed = parseDate(info?.release_date?.date || entry.dateText);
+  const parsed = parseDate(entry.dateText || info?.release_date?.date);
   const platforms = info?.platforms
     ? ['windows', 'mac', 'linux'].filter((p) => info.platforms[p]).map((p) => ({ windows: 'PC', mac: 'Mac', linux: 'Linux' })[p])
     : ['PC'];
@@ -66,7 +66,7 @@ export function toGame(entry, info) {
     title: entry.title.replace(/[®™©]/g, ''),
     date: parsed.date,
     datePrecision: parsed.precision,
-    dateText: parsed.date ? null : entry.dateText || null,
+    dateText: parsed.date ? null : entry.dateText || info?.release_date?.date || null,
     platforms,
     genres: (info?.genres ?? []).map((g) => g.description),
     developer: info?.developers?.join(', ') ?? null,
@@ -77,7 +77,9 @@ export function toGame(entry, info) {
     price: info?.is_free ? 'Kostenlos' : info?.price_overview?.final_formatted ?? null,
     ratings: {
       ...(entry.rating && { steam: { ...entry.rating, url: `${url}#app_reviews_hash` } }),
-      ...(info?.metacritic && { metacritic: { score: info.metacritic.score, url: safeUrl(info.metacritic.url) } }),
+      ...(info?.metacritic
+        ? { metacritic: { score: info.metacritic.score, url: safeUrl(info.metacritic.url) } }
+        : entry.metascore && { metacritic: { score: entry.metascore, url: null } }),
     },
     links: [{ label: 'Steam', url }],
     sources: ['Steam'],
@@ -89,10 +91,10 @@ export function toGame(entry, info) {
 async function findByTitle(title) {
   const data = await fetchJson(`${STORE}/api/storesearch/?term=${encodeURIComponent(title)}&${LOCALE}`, { ttlHours: 48, retries: 1 });
   const hit = (data.items ?? []).find((item) => item.type === 'app' && titleKey(item.name) === titleKey(title));
-  return hit ? { appId: hit.id, title: hit.name, dateText: '' } : null;
+  return hit ? { appId: hit.id, title: hit.name, dateText: '', metascore: Number(hit.metascore) || null } : null;
 }
 
-export async function fetchSteam({ lookupTitles = [], detailLimit = 260, log = console.log } = {}) {
+export async function fetchSteam({ lookupTitles = [], detailLimit = 700, log = console.log } = {}) {
   const upcoming = await search('popularcomingsoon', 2);
   const fresh = await search('popularnew', 2, '&sort_by=Released_DESC');
   const top = await search('topsellers', 1);
@@ -112,7 +114,9 @@ export async function fetchSteam({ lookupTitles = [], detailLimit = 260, log = c
   for (const title of lookupTitles) {
     try {
       const hit = await findByTitle(title);
-      if (hit && !entries.has(hit.appId)) entries.set(hit.appId, { ...hit, popularity: 80 });
+      if (!hit) continue;
+      const known = entries.get(hit.appId);
+      entries.set(hit.appId, known ? { ...known, metascore: hit.metascore, popularity: Math.max(known.popularity, 80) } : { ...hit, popularity: 80 });
     } catch (error) {
       log(`Steam-Suche „${title}“: ${error.message}`);
     }

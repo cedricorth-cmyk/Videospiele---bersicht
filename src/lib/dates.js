@@ -1,5 +1,5 @@
 const MONTHS = {
-  jan: 1, januar: 1, january: 1, feb: 2, februar: 2, february: 2, mär: 3, märz: 3, mar: 3, march: 3,
+  jan: 1, januar: 1, january: 1, feb: 2, februar: 2, february: 2, mär: 3, märz: 3, mrz: 3, mar: 3, march: 3,
   apr: 4, april: 4, mai: 5, may: 5, jun: 6, juni: 6, june: 6, jul: 7, juli: 7, july: 7,
   aug: 8, august: 8, sep: 9, sept: 9, september: 9, okt: 10, oct: 10, oktober: 10, october: 10,
   nov: 11, november: 11, dez: 12, dec: 12, dezember: 12, december: 12,
@@ -25,6 +25,10 @@ export function parseDate(raw) {
     return build(+m[2], month, lastDay(+m[2], month), 'month');
   }
   if ((m = text.match(/^Q([1-4])\s+(\d{4})$/i))) {
+    const month = +m[1] * 3;
+    return build(+m[2], month, lastDay(+m[2], month), 'quarter');
+  }
+  if ((m = text.match(/^([1-4])\.\s*Quartal\s+(\d{4})$/i))) {
     const month = +m[1] * 3;
     return build(+m[2], month, lastDay(+m[2], month), 'quarter');
   }

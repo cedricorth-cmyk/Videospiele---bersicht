@@ -1,4 +1,5 @@
 import { titleKey } from './lib/text.js';
+import { normalizeGenres } from './lib/genres.js';
 
 const PRECISION = { day: 4, month: 3, quarter: 2, year: 1, tba: 0 };
 // Welche Quelle gewinnt, wenn zwei etwas zum selben Feld sagen.
@@ -12,18 +13,20 @@ function combine(a, b) {
   const dated = PRECISION[second.datePrecision] > PRECISION[first.datePrecision] ? second : first;
   Object.assign(merged, { date: dated.date, datePrecision: dated.datePrecision });
   merged.platforms = union(a.platforms, b.platforms);
-  merged.genres = (first.genres.length ? first : second).genres;
+  merged.genres = union(a.genres, b.genres);
   merged.screenshots = (first.screenshots.length ? first : second).screenshots;
   merged.ratings = { ...second.ratings, ...first.ratings };
   merged.links = [...first.links, ...second.links.filter((l) => !first.links.some((f) => f.label === l.label))];
   merged.sources = union(a.sources, b.sources);
-  merged.popularity = Math.max(a.popularity, b.popularity) + 10;
+  merged.popularity = Math.max(a.popularity, b.popularity) + 5;
   return merged;
 }
 
 /** Derselbe Titel gilt als dasselbe Spiel, wenn die Termine höchstens ein halbes Jahr auseinanderliegen. */
 function sameRelease(a, b) {
   if (!a.date || !b.date) return true;
+  const vague = [a, b].some((g) => g.datePrecision === 'year');
+  if (vague && a.date.slice(0, 4) === b.date.slice(0, 4)) return true;
   return Math.abs(Date.parse(a.date) - Date.parse(b.date)) <= 183 * 86_400_000;
 }
 
@@ -40,7 +43,8 @@ export function mergeGames(games) {
   return [...byKey.entries()].flatMap(([key, bucket]) =>
     bucket.map((game, i) => {
       const { article, ...rest } = game;
-      return { id: bucket.length > 1 ? `${key.replace(/ /g, '-')}-${i + 1}` : key.replace(/ /g, '-'), ...rest };
+      const id = key.replace(/ /g, '-');
+      return { id: bucket.length > 1 ? `${id}-${i + 1}` : id, ...rest, genres: normalizeGenres(rest.genres) };
     }),
   );
 }
@@ -67,4 +71,15 @@ export function linkNews(games, news) {
     item.games = hits.filter((h) => !hits.some((o) => o.key.length > h.key.length && h.pattern.test(o.key))).map((h) => h.game.id);
   }
   return news;
+}
+
+/** Beachtung: viele Meldungen und Rezensionen schieben ein Spiel nach vorn. */
+export function rankGames(games, news) {
+  const mentions = new Map();
+  for (const item of news) for (const id of item.games ?? []) mentions.set(id, (mentions.get(id) ?? 0) + 1);
+  for (const game of games) {
+    const reviews = game.ratings.steam?.count ?? 0;
+    game.popularity += 12 * Math.min(mentions.get(game.id) ?? 0, 8) + Math.round(15 * Math.log10(reviews + 1));
+  }
+  return games;
 }
